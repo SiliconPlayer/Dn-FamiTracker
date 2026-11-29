@@ -1142,7 +1142,7 @@ int CFTMPlayer::GetChannelDisplayState(int Channel, int32_t* pOutState, int MaxF
 	int32_t state[10];
 	state[0] = Channel;
 	state[1] = -1;
-	state[2] = 0;
+	state[2] = -1;
 	state[3] = 0;
 	state[4] = -1;
 	state[5] = 0;
@@ -1159,10 +1159,10 @@ int CFTMPlayer::GetChannelDisplayState(int Channel, int32_t* pOutState, int MaxF
 			}
 		}
 
-		int vol = m_pAPU ? m_pAPU->GetVol(m_iChannelIDs[Channel]) : 0;
-		state[2] = (std::clamp(vol, 0, 15) * 255) / 15;
-
 		const stChanNote& note = m_lastPatternNotes[Channel];
+		if (note.Vol < MAX_VOLUME) {
+			state[2] = (std::clamp(static_cast<int>(note.Vol), 0, 15) * 255) / 15;
+		}
 		if (note.EffNumber[0] != EF_NONE && note.EffNumber[0] < EF_COUNT) {
 			char ch = EFF_CHAR[note.EffNumber[0]];
 			if (static_cast<unsigned char>(ch) != 0xFF) {
@@ -1203,7 +1203,7 @@ int CFTMPlayer::GetChannelDisplayState(int Channel, int32_t* pOutState, int MaxF
 			}
 		}
 
-		if (state[1] > 0 || state[2] > 0 || state[7] > 0 || state[8] > 0) {
+		if (state[1] > 0 || state[2] >= 0 || state[7] > 0 || state[8] > 0) {
 			state[9] |= 1;
 		}
 	}
