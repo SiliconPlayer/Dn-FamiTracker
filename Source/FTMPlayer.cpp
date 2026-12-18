@@ -1161,7 +1161,7 @@ int CFTMPlayer::GetChannelDisplayState(int Channel, int32_t* pOutState, int MaxF
 
 		const stChanNote& note = m_lastPatternNotes[Channel];
 		if (note.Vol < MAX_VOLUME) {
-			state[2] = (std::clamp(static_cast<int>(note.Vol), 0, 15) * 255) / 15;
+			state[2] = std::clamp(static_cast<int>(note.Vol), 0, 15);
 		}
 		if (note.EffNumber[0] != EF_NONE && note.EffNumber[0] < EF_COUNT) {
 			char ch = EFF_CHAR[note.EffNumber[0]];
